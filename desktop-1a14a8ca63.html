@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SIGNAL OS 1.9</title>
+<style>
+:root{--bg:#020b04;--g:#39ff6a;--gd:#1d8f3b;--gx:#0b3d18;--p:#d9c9a3;--r:#ff2b3a;--mono:"IBM Plex Mono","Courier New",Courier,ui-monospace,monospace;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;font-family:var(--mono);color:var(--g);overflow:hidden}
+.monitor{position:fixed;inset:0;padding:2.5vmin;background:#111;}
+.screen{position:relative;width:100%;height:100%;background:radial-gradient(ellipse at center,#06200d 0%,var(--bg) 70%);
+  border-radius:2.2vmin;overflow:hidden;box-shadow:inset 0 0 6vmin rgba(0,0,0,.9),0 0 0 2px #222;animation:flick 5s infinite steps(1)}
+.screen::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 2px,rgba(0,0,0,.35) 3px)}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:51;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.7) 100%)}
+@keyframes flick{0%,100%{opacity:1}37%{opacity:.95}37.5%{opacity:1}81%{opacity:.93}81.4%{opacity:1}}
+.bar{position:absolute;left:0;right:0;bottom:0;height:34px;border-top:1px solid var(--gd);display:flex;align-items:center;
+  justify-content:space-between;padding:0 12px;font-size:12px;letter-spacing:.12em;background:rgba(0,0,0,.4);z-index:5}
+.icons{position:absolute;top:14px;left:14px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,92px);
+  grid-auto-columns:92px;gap:4px;height:calc(100% - 60px);}
+.icon{background:none;border:1px solid transparent;color:var(--g);font:inherit;font-size:11px;letter-spacing:.08em;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;text-shadow:0 0 5px rgba(57,255,106,.5)}
+.icon:hover,.icon:focus-visible{border:1px dashed var(--gd);outline:none}
+.icon svg{width:44px;height:44px;stroke:var(--g);fill:none;stroke-width:2;filter:drop-shadow(0 0 3px rgba(57,255,106,.6))}
+.win{position:absolute;min-width:260px;max-width:min(460px,90%);background:#010a03;border:1px solid var(--g);
+  box-shadow:0 0 14px rgba(57,255,106,.25),6px 6px 0 rgba(0,0,0,.6);z-index:10}
+.win .tb{display:flex;justify-content:space-between;align-items:center;background:var(--g);color:#000;font-size:12px;
+  letter-spacing:.15em;padding:3px 6px;cursor:move;user-select:none}
+.win .tb button{background:#000;color:var(--g);border:none;font:inherit;width:20px;height:18px;cursor:pointer;line-height:1}
+.win .body{padding:12px 14px;font-size:13px;line-height:1.6;color:var(--p);max-height:60vh;overflow:auto;white-space:pre-wrap}
+.win .body .g{color:var(--g)} .win .body .r{color:var(--r)}
+.win .body button.link{background:none;border:none;color:var(--g);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.photo{display:block;width:100%;border:1px solid var(--gd);margin:6px 0}
+.back{border:1px dashed var(--p);padding:30px 10px;text-align:center;font-size:28px;letter-spacing:.3em;color:var(--p);margin:6px 0}
+.boot{position:absolute;inset:0;background:#000;z-index:40;padding:24px;font-size:13px;line-height:1.7;color:var(--g);white-space:pre}
+.term input{background:transparent;border:none;outline:none;color:var(--g);font:inherit;width:80%;caret-color:var(--g)}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}}
+</style>
+</head>
+<body>
+<!-- RU WKH ILUVW KDOI, ORRN EHKLQG WKH SLFWXUH -->
+<div class="monitor"><div class="screen" id="screen">
+  <div class="boot" id="boot"></div>
+
+  <div class="icons" id="icons">
+    <button class="icon" data-app="notes"><svg viewBox="0 0 44 44"><path d="M10 5h18l8 8v26H10z"/><path d="M28 5v8h8M15 20h16M15 26h16M15 32h10"/></svg>NOTES.TXT</button>
+    <button class="icon" data-app="mail"><svg viewBox="0 0 44 44"><rect x="5" y="10" width="34" height="24"/><path d="M5 10l17 14 17-14"/></svg>MAIL</button>
+    <button class="icon" data-app="photos"><svg viewBox="0 0 44 44"><rect x="5" y="8" width="34" height="28"/><path d="M5 30l10-10 8 8 6-6 10 10"/><circle cx="30" cy="16" r="3"/></svg>PHOTOS</button>
+    <button class="icon" data-app="term"><svg viewBox="0 0 44 44"><rect x="4" y="7" width="36" height="30"/><path d="M10 16l6 5-6 5M19 28h10"/></svg>TERMINAL</button>
+    <button class="icon" data-app="clock"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="16"/><path d="M22 12v10l7 5"/></svg>CLOCK</button>
+    <button class="icon" data-app="game"><svg viewBox="0 0 44 44"><rect x="6" y="14" width="32" height="18" rx="6"/><path d="M14 20v6M11 23h6"/><circle cx="29" cy="21" r="1.5"/><circle cx="33" cy="25" r="1.5"/></svg>PINES.EXE</button>
+    <button class="icon" data-app="trash"><svg viewBox="0 0 44 44"><path d="M10 12h24M17 12V7h10v5M13 12l2 26h14l2-26M19 18v14M25 18v14"/></svg>TRASH</button>
+  </div>
+
+  <div class="bar"><span>SIGNAL OS 1.9 // NODE 19802</span><span id="clock">--:--</span></div>
+</div></div>
+
+<script>
+(function () {
+  "use strict";
+  var screen = document.getElementById("screen");
+  var z = 10, openWins = {};
+
+  // ---- boot sequence ----
+  var bootLines = ["SIGNAL OS 1.9  (c) 1982", "MEMORY CHECK ......... 640K OK", "LOCATING USER ........ UNKNOWN",
+    "LAST LOGIN ........... 19 YEARS AGO", "MOUNTING /HOME/WATCHER", "", "WELCOME BACK."];
+  var bootEl = document.getElementById("boot"), li = 0;
+  (function nextLine() {
+    if (li < bootLines.length) { bootEl.textContent += bootLines[li++] + "\n"; setTimeout(nextLine, 260); }
+    else setTimeout(function () { bootEl.remove(); }, 700);
+  })();
+
+  // ---- taskbar clock ----
+  function tick() { var d = new Date(); document.getElementById("clock").textContent =
+    String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  tick(); setInterval(tick, 10000);
+
+  // ---- app contents ----
+  var apps = {
+    notes: { title: "NOTES.TXT", html:
+      "DAY 41.\n\nThe humming from the tower started again at 3 AM.\nI have split the numbers in two so nobody finds them in one place.\n\n" +
+      "The first half is on the back of the photograph.\nThe second half I threw away.\n\nIf you are reading this, I am already gone." },
+    mail: { title: "MAIL (3)", html:
+      "<span class='g'>FROM: UNKNOWN</span>\nSUBJ: stop looking\n  The signal is not for you.\n\n" +
+      "<span class='g'>FROM: UNKNOWN</span>\nSUBJ: re: stop looking\n  You looked anyway. Good.\n\n" +
+      "<span class='g'>FROM: [DELETED]</span>\nSUBJ: housekeeping\n  I always throw away the things that matter most.\n  Check where the deleted things go." },
+    photos: { title: "PHOTOS", html: "" },
+    term: { title: "TERMINAL", html: "" },
+    clock: { title: "CLOCK", html: "" },
+    game: { title: "PINES.EXE", html:
+      "<span class='r'>ERROR 0x19802: FILE CORRUPTED</span>\n\nLoading forest....... 12%\nLoading forest....... 12%\nLoading forest....... 12%\n\n" +
+      "Something is standing between the trees.\nIt is not part of the game." },
+    trash: { title: "TRASH (1 ITEM)", html: "" }
+  };
+
+  // photo with a back side
+  apps.photos.build = function (body) {
+    var front = '<svg class="photo" viewBox="0 0 300 180" role="img" aria-label="A dark forest with a tall tower">' +
+      '<rect width="300" height="180" fill="#020b04"/>' +
+      '<g stroke="#39ff6a" stroke-width="1.5" fill="none" opacity=".85">' +
+      [20,55,90,200,240,275].map(function (x, i) { var h = 70 + (i * 23) % 40; return '<path d="M' + x + ' 170 L' + (x + 14) + ' ' + (170 - h) + ' L' + (x + 28) + ' 170 Z"/>'; }).join("") +
+      '<path d="M150 170 V40 M140 170 L150 40 L160 170 M143 120 H157 M145 90 H155"/><circle cx="150" cy="36" r="3" fill="#ff2b3a" stroke="none"/></g>' +
+      '<text x="8" y="16" fill="#d9c9a3" font-family="monospace" font-size="10">TOWER_03.JPG</text></svg>';
+    body.innerHTML = front + "The tower, the night it started humming.\n\n<button class='link' id='flip'>[ TURN PHOTO OVER ]</button>";
+    body.querySelector("#flip").addEventListener("click", function () {
+      var showingBack = body.querySelector(".back");
+      if (showingBack) { apps.photos.build(body); return; }
+      body.innerHTML = "<div class='back'>27</div>written in pencil: \"FIRST HALF\"\n\n<button class='link' id='flip'>[ TURN PHOTO OVER ]</button>";
+      body.querySelector("#flip").addEventListener("click", function () { apps.photos.build(body); });
+    });
+  };
+
+  // trash with one file
+  apps.trash.build = function (body) {
+    body.innerHTML = "<button class='link' id='half'>second_half.txt</button>   (deleted 19 years ago)";
+    body.querySelector("#half").addEventListener("click", function () {
+      body.innerHTML = "second_half.txt\n----------------\n\n<span style='font-size:28px;letter-spacing:.3em'>90</span>\n\n" +
+        "Put the halves back together.\nThe number is a door.";
+    });
+  };
+
+  // clock that runs backwards
+  apps.clock.build = function (body) {
+    var t = 23 * 3600 + 59 * 60 + 59;
+    body.innerHTML = "<div style='font-size:34px;text-align:center;color:#39ff6a' id='bk'></div>\n<span class='r'>THIS CLOCK RUNS BACKWARDS.</span>";
+    var el = body.querySelector("#bk");
+    function draw() { var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
+      el.textContent = [h, m, s].map(function (n) { return String(n).padStart(2, "0"); }).join(":"); t = (t + 86399) % 86400; }
+    draw(); var iv = setInterval(draw, 1000);
+    body.closest(".win").addEventListener("closed", function () { clearInterval(iv); });
+  };
+
+  // tiny terminal
+  apps.term.build = function (body) {
+    body.classList.add("term");
+    body.innerHTML = "<span class='g'>SIGNAL OS 1.9 :: type HELP</span>\n<div id='out'></div>&gt; <input id='cmd' autocomplete='off' spellcheck='false' aria-label='command'>";
+    var out = body.querySelector("#out"), cmd = body.querySelector("#cmd");
+    setTimeout(function () { cmd.focus(); }, 50);
+    var cmds = {
+      help: "HELP  DIR  WHOAMI  WHERE  CLEAR",
+      dir: "NOTES.TXT   MAIL   PHOTOS   PINES.EXE   TRASH",
+      whoami: "watcher (last seen 19 years ago)",
+      where: "GRAVITY FALLS, OR  //  SIGNAL ORIGIN UNCONFIRMED",
+      ls: "Wrong system. Try DIR."
+    };
+    cmd.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      var c = cmd.value.trim().toLowerCase(); cmd.value = "";
+      if (c === "clear") { out.textContent = ""; return; }
+      var r = cmds[c] || (c ? "UNKNOWN COMMAND: " + c.toUpperCase() : "");
+      out.textContent += "> " + c.toUpperCase() + "\n" + r + "\n";
+      body.scrollTop = body.scrollHeight;
+    });
+  };
+
+  // ---- window manager ----
+  function openApp(id) {
+    if (openWins[id]) { openWins[id].style.zIndex = ++z; return; }
+    var app = apps[id], w = document.createElement("div");
+    w.className = "win"; w.style.zIndex = ++z;
+    var n = Object.keys(openWins).length;
+    var ic = document.getElementById("icons").getBoundingClientRect(), sr0 = screen.getBoundingClientRect();
+    w.style.left = (ic.right - sr0.left + 20 + n * 28) + "px"; w.style.top = (30 + n * 28) + "px";
+    w.innerHTML = "<div class='tb'><span></span><button aria-label='Close'>x</button></div><div class='body'></div>";
+    w.querySelector(".tb span").textContent = app.title;
+    var body = w.querySelector(".body");
+    if (app.build) app.build(body); else body.innerHTML = app.html;
+    w.querySelector(".tb button").addEventListener("click", function () {
+      w.dispatchEvent(new Event("closed")); w.remove(); delete openWins[id];
+    });
+    w.addEventListener("pointerdown", function () { w.style.zIndex = ++z; });
+    drag(w, w.querySelector(".tb"));
+    screen.appendChild(w); openWins[id] = w;
+    // keep on screen on small displays
+    var sr = screen.getBoundingClientRect(), wr = w.getBoundingClientRect();
+    if (wr.right > sr.right) w.style.left = Math.max(8, sr.width - wr.width - 8) + "px";
+  }
+  function drag(w, handle) {
+    var sx, sy, ox, oy;
+    handle.addEventListener("pointerdown", function (e) {
+      if (e.target.tagName === "BUTTON") return;
+      sx = e.clientX; sy = e.clientY; ox = w.offsetLeft; oy = w.offsetTop;
+      handle.setPointerCapture(e.pointerId);
+      handle.onpointermove = function (ev) { w.style.left = (ox + ev.clientX - sx) + "px"; w.style.top = Math.max(0, oy + ev.clientY - sy) + "px"; };
+    });
+    handle.addEventListener("pointerup", function () { handle.onpointermove = null; });
+  }
+  document.querySelectorAll(".icon").forEach(function (b) {
+    b.addEventListener("dblclick", function () { openApp(b.dataset.app); });
+    b.addEventListener("click", function () { openApp(b.dataset.app); });
+  });
+
+  console.log("%cTWO HALVES. ONE DOOR.", "color:#39ff6a;font-family:monospace;font-size:14px");
+})();
+</script>
+</body>
+</html>
