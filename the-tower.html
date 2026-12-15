@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>the tower</title>
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #0e0b08; cursor: none; }
+    body { display: flex; justify-content: center; padding: 5vh 12px; box-sizing: border-box; touch-action: pan-y; }
+    .page {
+      position: relative; width: min(680px, 100%); aspect-ratio: 680 / 900; color: #3b2a17;
+      background:
+        radial-gradient(ellipse at 20% 15%, rgba(255,255,255,.25), transparent 50%),
+        radial-gradient(ellipse at 85% 90%, rgba(90,55,20,.35), transparent 55%),
+        repeating-linear-gradient(to bottom, transparent 0 33px, rgba(90,120,150,.18) 33px 34px),
+        #d8c39a;
+      box-shadow: 0 0 0 1px #5b4326, 0 20px 60px rgba(0,0,0,.8), inset 0 0 60px rgba(80,45,10,.45);
+      font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", cursive;
+      overflow: hidden;
+    }
+    .page::before { /* torn binding holes */
+      content: ""; position: absolute; left: 18px; top: 0; bottom: 0; width: 14px;
+      background: radial-gradient(circle at 7px 50%, #0e0b08 5px, transparent 6px) 0 0 / 14px 90px repeat-y;
+    }
+    .layer { position: absolute; inset: 0; padding: 6% 7% 6% 11%; box-sizing: border-box; }
+    h1 { margin: 0 0 4%; font-size: clamp(22px, 5vw, 38px); font-weight: 700; transform: rotate(-2deg); letter-spacing: .04em; }
+    .note { font-size: clamp(12px, 2.3vw, 17px); line-height: 1.95; margin: 0 0 1.5%; }
+    .r { color: #8b1d12; }
+    .sketch { position: absolute; right: 7%; top: 14%; width: 34%; }
+    .tri { position: absolute; left: 13%; bottom: 9%; width: 18%; }
+    .scrib { position: absolute; font-size: clamp(11px, 2vw, 15px); transform: rotate(8deg); right: 9%; bottom: 12%; color: #5c4024; }
+
+    /* invisible ink: only shows inside the blacklight */
+    .uv {
+      color: #4a00c0; text-shadow: 0 0 6px #e2b8ff, 0 0 14px #b14cff;
+      -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 0%, rgba(0,0,0,.6) 50%, transparent 100%);
+              mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 0%, rgba(0,0,0,.6) 50%, transparent 100%);
+      pointer-events: none;
+    }
+    .uv .ink { position: absolute; font-family: "Courier New", Courier, monospace; font-weight: 700; letter-spacing: .25em; }
+    .glow {
+      position: fixed; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle, rgba(140,60,255,.38) 0%, rgba(90,20,200,.18) 45%, transparent 70%);
+      mix-blend-mode: multiply; left: -999px; top: -999px;
+    }
+    .torch {
+      position: fixed; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none;
+      background: #b98bff; box-shadow: 0 0 12px #9b5cff; left: -999px; top: -999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page" id="page">
+    <!-- what everyone can see -->
+    <div class="layer">
+      <h1>THE TOWER</h1>
+      <p class="note">Day 58. Got up to the second platform<br>before the humming got too loud to think.</p>
+      <p class="note">The light at the top blinks 19 times,<br>stops, then 8, then 0, then 2. Every night.</p>
+      <p class="note">The old radio is safe. <span class="r">The voices<br>that come out of it are NOT.</span></p>
+      <p class="note">Wrote the important part where only<br>the right light can find it.</p>
+      <p class="note">Don't trust the stairs past the third landing.</p>
+
+      <svg class="sketch" viewBox="0 0 200 320" fill="none" stroke="#3b2a17" stroke-width="2.5" stroke-linecap="round">
+        <path d="M100 18 L70 300 M100 18 L130 300 M78 230 L122 230 M84 160 L116 160 M90 95 L110 95"/>
+        <path d="M78 230 L116 160 M122 230 L84 160 M84 160 L110 95 M116 160 L90 95"/>
+        <path d="M40 300 L160 300"/>
+        <circle cx="100" cy="14" r="6" stroke="#8b1d12"/>
+        <path d="M100 14 m-22 -10 q22 -14 44 0 M100 14 m-30 -16 q30 -22 60 0" stroke="#8b1d12" stroke-width="1.6"/>
+        <path d="M150 120 l18 -10 M152 132 l20 -2 M150 144 l18 8" stroke-width="1.5"/>
+        <text x="138" y="190" font-size="13" fill="#3b2a17" stroke="none" font-family="inherit">?? ft</text>
+      </svg>
+      <svg class="tri" viewBox="0 0 100 90" fill="none" stroke="#3b2a17" stroke-width="3">
+        <path d="M60 80 L8 80 L50 8 L74 50"/><circle cx="46" cy="54" r="7"/><circle cx="46" cy="54" r="1.8" fill="#3b2a17"/>
+      </svg>
+      <div class="scrib">it watches<br>from the top</div>
+    </div>
+
+    <!-- invisible ink -->
+    <div class="layer uv" id="uv">
+      <span class="ink" style="left:36%; top:76%; font-size:clamp(16px,3.6vw,28px)">/phx-uaekec</span>
+      <span class="ink" style="left:40%; top:62%; font-size:clamp(9px,1.6vw,12px); letter-spacing:.12em; transform:rotate(-6deg)">KEY: THE ONE LAST SEEN<br>NINETEEN YEARS AGO</span>
+      <span class="ink" style="left:58%; top:7%; font-size:clamp(9px,1.6vw,12px); letter-spacing:.12em; transform:rotate(4deg)">VIGENERE</span>
+      <span class="ink" style="left:12%; top:92%; font-size:clamp(8px,1.4vw,11px); letter-spacing:.1em">justice for big henry</span>
+    </div>
+  </div>
+
+  <div class="glow" id="glow"></div>
+  <div class="torch" id="torch"></div>
+
+  <script>
+  (function () {
+    "use strict";
+    var page = document.getElementById("page"), uv = document.getElementById("uv");
+    var glow = document.getElementById("glow"), torch = document.getElementById("torch");
+    uv.style.setProperty("--x", "-999px"); uv.style.setProperty("--y", "-999px"); uv.style.setProperty("--r", "110px");
+    function aim(x, y) {
+      var r = page.getBoundingClientRect();
+      uv.style.setProperty("--x", (x - r.left) + "px");
+      uv.style.setProperty("--y", (y - r.top) + "px");
+      glow.style.left = torch.style.left = x + "px";
+      glow.style.top = torch.style.top = y + "px";
+    }
+    window.addEventListener("pointermove", function (e) { aim(e.clientX, e.clientY); });
+    window.addEventListener("pointerdown", function (e) { aim(e.clientX, e.clientY); });
+  })();
+  </script>
+</body>
+</html>
