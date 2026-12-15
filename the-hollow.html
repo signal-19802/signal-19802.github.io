@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>&#8203;</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; touch-action: none; }
+    svg { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    .scrawl { font-family: "Courier New", Courier, monospace; font-weight: 700; fill: #7a1c14; opacity: .85; }
+    .chalk  { font-family: "Courier New", Courier, monospace; fill: #cfc8b4; opacity: .8; }
+    #dark {
+      position: fixed; inset: 0; pointer-events: none; background: #000;
+      --x: -999px; --y: -999px; --r: 150px;
+      -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), transparent 0%, rgba(0,0,0,.35) 55%, #000 100%);
+              mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), transparent 0%, rgba(0,0,0,.35) 55%, #000 100%);
+    }
+    #tint {
+      position: fixed; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+      background: radial-gradient(circle 160px at var(--x, -999px) var(--y, -999px), #fff3d6 0%, #cbb68a 60%, #000 100%);
+    }
+    #hint {
+      position: fixed; left: 0; right: 0; bottom: 6vh; text-align: center; color: #5a5446; pointer-events: none;
+      font-family: "Courier New", Courier, monospace; font-size: 13px; letter-spacing: .35em; transition: opacity 2s;
+    }
+  </style>
+</head>
+<body>
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1b1711"/><stop offset="1" stop-color="#3a3024"/>
+      </linearGradient>
+      <linearGradient id="ceil" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#14120e"/><stop offset="1" stop-color="#2a251d"/>
+      </linearGradient>
+      <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#4a4134"/><stop offset="1" stop-color="#1c1813"/>
+      </linearGradient>
+      <linearGradient id="wallR" x1="1" y1="0" x2="0" y2="0">
+        <stop offset="0" stop-color="#4a4134"/><stop offset="1" stop-color="#1c1813"/>
+      </linearGradient>
+    </defs>
+
+    <!-- corridor: back opening is 700..900 x 360..540 -->
+    <polygon points="0,0 1600,0 900,360 700,360" fill="url(#ceil)"/>
+    <polygon points="0,900 1600,900 900,540 700,540" fill="url(#floor)"/>
+    <polygon points="0,0 700,360 700,540 0,900" fill="url(#wallL)"/>
+    <polygon points="1600,0 900,360 900,540 1600,900" fill="url(#wallR)"/>
+    <rect x="700" y="360" width="200" height="180" fill="#050403"/>
+
+    <!-- wall panel seams -->
+    <g stroke="#120f0b" stroke-width="3" opacity=".8">
+      <line x1="230" y1="118" x2="230" y2="782"/><line x1="420" y1="216" x2="420" y2="684"/><line x1="560" y1="288" x2="560" y2="612"/><line x1="640" y1="329" x2="640" y2="571"/>
+      <line x1="1370" y1="118" x2="1370" y2="782"/><line x1="1180" y1="216" x2="1180" y2="684"/><line x1="1040" y1="288" x2="1040" y2="612"/><line x1="960" y1="329" x2="960" y2="571"/>
+    </g>
+    <!-- floor boards -->
+    <g stroke="#15110c" stroke-width="2" opacity=".9">
+      <line x1="750" y1="540" x2="400" y2="900"/><line x1="800" y1="540" x2="800" y2="900"/><line x1="850" y1="540" x2="1200" y2="900"/>
+      <line x1="440" y1="720" x2="1160" y2="720"/><line x1="580" y1="620" x2="1020" y2="620"/><line x1="660" y1="575" x2="940" y2="575"/>
+    </g>
+    <!-- doors -->
+    <polygon points="300,250 390,290 390,680 300,725" fill="#211a12" stroke="#0e0b08" stroke-width="4"/>
+    <circle cx="378" cy="490" r="5" fill="#6b5a3a"/>
+    <polygon points="1250,250 1160,290 1160,680 1250,725" fill="#211a12" stroke="#0e0b08" stroke-width="4"/>
+    <!-- a picture frame, empty -->
+    <polygon points="1050,340 1110,316 1110,440 1050,460" fill="none" stroke="#5b4a2e" stroke-width="5"/>
+    <!-- cracks -->
+    <path d="M120 180 l30 40 l-12 30 l26 44 M1480 640 l-40 30 l10 30 l-30 50" stroke="#0d0b08" stroke-width="3" fill="none"/>
+
+    <!-- writing on the walls, readable only by flashlight -->
+    <text class="scrawl" x="80" y="430" font-size="44" transform="skewY(27) translate(0,-40)">TURN BACK</text>
+    <text class="scrawl" x="1290" y="210" font-size="30" transform="skewY(-27) translate(0,640)">IT HEARD YOU</text>
+    <text class="chalk" x="455" y="420" font-size="15" transform="skewY(27) translate(0,-232)">big henry was here</text>
+    <text class="scrawl" x="610" y="800" font-size="24" transform="rotate(-4 610 800)">DON'T LOOK UP</text>
+    <!-- the code: low on the right wall, near the floor -->
+    <text class="chalk" x="1210" y="620" font-size="30" letter-spacing="4" transform="skewY(-27) translate(0,605)">/gsv-zggrx</text>
+    <!-- ceiling -->
+    <text class="scrawl" x="700" y="110" font-size="22" opacity=".6">19802</text>
+  </svg>
+
+  <div id="tint"></div>
+  <div id="dark"></div>
+  <p id="hint">IT IS DARK. MOVE YOUR LIGHT.</p>
+
+  <script>
+  (function () {
+    "use strict";
+    var dark = document.getElementById("dark"), tint = document.getElementById("tint"), hint = document.getElementById("hint");
+    var moved = false;
+    function aim(x, y) {
+      [dark, tint].forEach(function (el) { el.style.setProperty("--x", x + "px"); el.style.setProperty("--y", y + "px"); });
+      if (!moved) { moved = true; hint.style.opacity = 0; }
+    }
+    window.addEventListener("pointermove", function (e) { aim(e.clientX, e.clientY); });
+    window.addEventListener("pointerdown", function (e) { aim(e.clientX, e.clientY); });
+
+    // the flashlight is old
+    (function flicker() {
+      setTimeout(function () {
+        var n = 0, iv = setInterval(function () {
+          dark.style.setProperty("--r", (n % 2 ? 150 : 40) + "px");
+          if (++n > 5) { clearInterval(iv); dark.style.setProperty("--r", "150px"); flicker(); }
+        }, 70);
+      }, 5000 + Math.random() * 9000);
+    })();
+  })();
+  </script>
+</body>
+</html>
