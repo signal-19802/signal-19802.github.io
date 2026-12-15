@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>&#8203;</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    svg { width: min(420px, 80vw); height: auto; display: block; }
+    .eye { cursor: default; -webkit-tap-highlight-color: transparent; }
+    .eye:focus { outline: none; }
+    #code {
+      min-height: 1.6em; margin-top: 28px; color: #c9c2b0; opacity: 0; transition: opacity 1.5s;
+      font-family: "Courier New", Courier, monospace; font-size: 18px; letter-spacing: .2em; text-align: center;
+      text-decoration: underline; text-underline-offset: 6px; text-decoration-color: #444; padding: 0 12px;
+    }
+    #code.show { opacity: 1; }
+    .lid { transform-origin: center; transform-box: fill-box; transform: scaleY(0); }
+    .blink .lid { animation: blink .22s ease-in-out 1; }
+    @keyframes blink { 0%,100% { transform: scaleY(0); } 50% { transform: scaleY(1); } }
+  </style>
+</head>
+<body>
+  <svg viewBox="0 0 300 340" role="img" aria-label="An owl staring at you">
+    <defs>
+      <radialGradient id="iris" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff3b0"/>
+        <stop offset="55%" stop-color="#f0b429"/>
+        <stop offset="100%" stop-color="#6b3d00"/>
+      </radialGradient>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <path d="M60 120 Q60 40 105 30 L120 62 Q150 52 180 62 L195 30 Q240 40 240 120 Q250 250 150 320 Q50 250 60 120 Z"
+          fill="#0c0c0c" stroke="#1c1c1c" stroke-width="2"/>
+    <path d="M150 85 Q95 70 78 125 Q85 185 150 195 Q215 185 222 125 Q205 70 150 85 Z" fill="#111" stroke="#222" stroke-width="2"/>
+    <g stroke="#1e1e1e" stroke-width="2" fill="none">
+      <path d="M115 225 q10 8 20 0 M165 225 q10 8 20 0 M135 250 q10 8 20 0 M120 275 q10 8 20 0 M160 275 q10 8 20 0"/>
+    </g>
+    <path d="M150 140 L140 160 L150 178 L160 160 Z" fill="#2a2a2a"/>
+
+    <g class="eye" id="eyeL" tabindex="0" role="button" aria-label="Left eye">
+      <circle cx="112" cy="128" r="30" fill="#050505"/>
+      <circle cx="112" cy="128" r="24" fill="url(#iris)" filter="url(#glow)"/>
+      <circle class="pupil" cx="112" cy="128" r="11" fill="#000"/>
+      <rect class="lid" x="80" y="96" width="64" height="64" fill="#111"/>
+    </g>
+    <g class="eye" id="eyeR" tabindex="0" role="button" aria-label="Right eye">
+      <circle cx="188" cy="128" r="30" fill="#050505"/>
+      <circle cx="188" cy="128" r="24" fill="url(#iris)" filter="url(#glow)"/>
+      <circle class="pupil" cx="188" cy="128" r="11" fill="#000"/>
+      <rect class="lid" x="156" y="96" width="64" height="64" fill="#111"/>
+    </g>
+  </svg>
+
+  <div id="code" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+    // Atbash-encoded clue (A<->Z), stored as char codes. Shown only after an eye is clicked.
+    var CLUE = [47,118,98,118,104,45,114,109,45,103,115,118,45,119,122,105,112];
+
+    var svg = document.querySelector("svg");
+    var pupils = Array.prototype.slice.call(document.querySelectorAll(".pupil"));
+    var centers = pupils.map(function (p) { return { x: +p.getAttribute("cx"), y: +p.getAttribute("cy") }; });
+
+    // the pupils follow you
+    window.addEventListener("pointermove", function (e) {
+      var r = svg.getBoundingClientRect(), k = 300 / r.width;
+      var mx = (e.clientX - r.left) * k, my = (e.clientY - r.top) * k;
+      pupils.forEach(function (p, i) {
+        var dx = mx - centers[i].x, dy = my - centers[i].y, d = Math.hypot(dx, dy) || 1, m = Math.min(9, d / 12);
+        p.setAttribute("cx", centers[i].x + dx / d * m);
+        p.setAttribute("cy", centers[i].y + dy / d * m);
+      });
+    });
+
+    // it blinks, rarely
+    (function blink() {
+      setTimeout(function () {
+        svg.classList.add("blink");
+        setTimeout(function () { svg.classList.remove("blink"); blink(); }, 260);
+      }, 6000 + Math.random() * 10000);
+    })();
+
+    // the eyes hold the clue
+    var code = document.getElementById("code");
+    function reveal() {
+      code.textContent = String.fromCharCode.apply(null, CLUE);
+      code.classList.add("show");
+    }
+    ["eyeL", "eyeR"].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.addEventListener("click", reveal);
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") reveal(); });
+    });
+  })();
+  </script>
+</body>
+</html>
