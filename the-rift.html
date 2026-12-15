@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Page not found</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fff;
+      color: #1f2328;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .container { max-width: 600px; margin: 0 auto; padding: 72px 24px 48px; text-align: center; }
+    #four {
+      font-size: 120px; font-weight: 300; letter-spacing: -4px; line-height: 1;
+      margin: 0 0 8px; color: #1f2328; cursor: default; user-select: none;
+      background: none; border: none; font-family: inherit; padding: 0;
+    }
+    h2 { font-size: 24px; font-weight: 400; margin: 0 0 24px; }
+    p  { color: #59636e; margin: 0 0 16px; }
+    a  { color: #0969da; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ul { text-align: left; display: inline-block; color: #59636e; margin: 0 0 24px; padding-left: 20px; }
+    .ink { color: #fff; font-size: 12px; letter-spacing: 2px; margin: 40px 0 0; }
+    .ink::selection { background: #1f2328; color: #fff; }
+    footer { margin-top: 40px; font-size: 12px; color: #8c959f; }
+    #dot { cursor: default; }
+    #four:focus, #four:active { outline: none; }
+    #four, #dot { -webkit-tap-highlight-color: transparent; }
+
+    /* ---- the rift ---- */
+    body.torn { animation: tear .5s steps(2) 1; }
+    @keyframes tear {
+      0% { filter: none; transform: none; }
+      25% { filter: invert(1) hue-rotate(90deg); transform: translateX(-6px) skewX(4deg); }
+      50% { filter: none; transform: translateX(5px); }
+      75% { filter: invert(1); transform: skewX(-3deg); }
+      100% { filter: none; transform: none; }
+    }
+    .term {
+      display: none; margin: 28px auto 0; max-width: 460px; text-align: left;
+      background: #000; color: #39ff6a; font-family: "Courier New", Courier, monospace;
+      padding: 16px 18px; border: 1px solid #1d8f3b; box-shadow: 0 0 18px rgba(57,255,106,.25);
+    }
+    .term.open { display: block; }
+    .term p { color: #39ff6a; margin: 0 0 10px; font-size: 14px; }
+    .term form { display: flex; gap: 8px; }
+    .term input {
+      flex: 1; min-width: 0; background: transparent; border: 1px solid #1d8f3b; color: #d9c9a3;
+      font: inherit; padding: 6px 8px; outline: none; text-transform: uppercase; letter-spacing: .15em;
+    }
+    .term button { background: transparent; color: #39ff6a; border: 1px solid #39ff6a; font: inherit; padding: 6px 10px; cursor: pointer; }
+    .term button:hover { background: #39ff6a; color: #000; }
+    .term .err { color: #ff2b3a; display: none; margin-top: 10px; }
+
+    /* ---- Big Henry ---- */
+    #henry {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.6); opacity: 0;
+      pointer-events: none; background: #000; color: #ffd23f; border: 2px solid #ffd23f;
+      font-family: "Courier New", Courier, monospace; font-size: 26px; font-weight: 700; letter-spacing: .12em;
+      padding: 22px 30px; text-align: center; box-shadow: 0 0 30px rgba(255,210,63,.5);
+      transition: transform .25s, opacity .25s; z-index: 99;
+    }
+    #henry.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <button id="four" type="button" aria-label="404">404</button>
+    <h2>File not found</h2>
+    <p>The site configured at this address does not contain the requested file.</p>
+    <p>If this is your site, make sure that the filename case matches the URL as well as any file permissions.<br>
+       For root URLs (like <code>http://example.com/</code>) you must provide an <code>index.html</code> file.</p>
+    <ul>
+      <li>Check the address for typos.</li>
+      <li>The page may have been moved or deleted.</li>
+      <li>Go back to the <a href="./">home page</a>.</li>
+    </ul>
+
+    <div class="term" id="term" aria-live="polite">
+      <p>&gt; YOU FOUND THE TEAR IN THE PAGE.</p>
+      <p>&gt; ENTER PASSKEY</p>
+      <form id="auth" autocomplete="off" spellcheck="false">
+        <input id="key" aria-label="Passkey" maxlength="64">
+        <button type="submit" id="exec">OPEN</button>
+      </form>
+      <p class="err" id="err">ACCESS DENIED. THE RIFT STAYS CLOSED.</p>
+    </div>
+
+    <p class="ink" aria-hidden="true">KZHHPVB: LYHVIEVI</p>
+
+    <footer>Error 404 &middot; Request ID 19802:0B5E:RV3R<span id="dot">.</span></footer>
+  </div>
+
+  <div id="henry" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+    var KEY_HASH = "e41f1d834710df8c7bc2befedb7b92339973a92288d8581b3696604c0d04c5f7";
+
+    function sha256Hex(text) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      });
+    }
+
+    // clicking the 404 tears the page open
+    var term = document.getElementById("term");
+    document.getElementById("four").addEventListener("click", function () {
+      document.body.classList.remove("torn"); void document.body.offsetWidth;
+      document.body.classList.add("torn");
+      setTimeout(function () { term.classList.add("open"); document.getElementById("key").focus(); }, 450);
+    });
+
+    var input = document.getElementById("key"), err = document.getElementById("err"), btn = document.getElementById("exec");
+    document.getElementById("auth").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var guess = input.value.trim().toLowerCase();
+      err.style.display = "none";
+      if (!guess || !window.crypto || !crypto.subtle) { err.style.display = "block"; return; }
+      btn.disabled = true;
+      sha256Hex(guess).then(function (h) {
+        btn.disabled = false;
+        if (h !== KEY_HASH) { err.style.display = "block"; input.value = ""; input.focus(); return; }
+        return sha256Hex("entry08:" + guess).then(function (h2) { location.href = "entry08-" + h2.slice(0, 10) + ".html"; });
+      });
+    });
+
+    // easter egg: the full stop at the very end of the page
+    var henry = document.getElementById("henry"), msg = [74,85,83,84,73,67,69,32,70,79,82,32,66,73,71,32,72,69,78,82,89];
+    document.getElementById("dot").addEventListener("click", function () {
+      henry.textContent = String.fromCharCode.apply(null, msg);
+      henry.classList.add("show");
+      setTimeout(function () { henry.classList.remove("show"); }, 2600);
+    });
+  })();
+  </script>
+</body>
+</html>
