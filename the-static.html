@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>the static</title>
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #070605; color: #bfb39a; font-family: "Courier New", Courier, monospace; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; box-sizing: border-box;
+      background: radial-gradient(ellipse at 50% 45%, #1a1612 0%, #070605 70%); }
+
+    .tv { display: flex; gap: 18px; align-items: stretch; background: linear-gradient(#4a3424, #2e2016); padding: 22px; border-radius: 22px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.9), inset 0 2px 0 rgba(255,255,255,.08), inset 0 -6px 0 rgba(0,0,0,.4); max-width: 100%; box-sizing: border-box; }
+    .bezel { background: #0d0c0b; padding: 14px; border-radius: 26px; box-shadow: inset 0 0 0 3px #1b1915, inset 0 0 30px #000; }
+    .screen { position: relative; width: min(560px, 62vw); aspect-ratio: 4 / 3; border-radius: 28px / 22px; overflow: hidden; background: #000; }
+    canvas#noise { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+    .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.28) 3px),
+                  radial-gradient(ellipse at center, rgba(255,255,255,.06) 0%, transparent 55%, rgba(0,0,0,.7) 100%); }
+    .chan { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
+    .chan.on { display: flex; }
+    .osd { position: absolute; right: 7%; top: 6%; color: #7dff8a; font-size: clamp(16px, 3vw, 26px); text-shadow: 0 0 6px #3f3; z-index: 5; letter-spacing: .1em; }
+
+    /* channel 2: test pattern */
+    .bars { position: absolute; inset: 0; display: flex; }
+    .bars i { flex: 1; }
+    .bars + p { position: relative; background: #000; color: #ddd; padding: 6px 14px; font-size: clamp(11px, 2vw, 16px); letter-spacing: .2em; }
+
+    /* channel 8: numbers station */
+    .numbers { color: #e8e2d0; font-size: clamp(13px, 2.8vw, 26px); letter-spacing: .1em; white-space: nowrap; line-height: 1.8; text-shadow: 0 0 8px rgba(255,255,255,.4); }
+    .numbers small { display: block; font-size: .45em; letter-spacing: .4em; color: #9b9380; margin-bottom: 1em; }
+
+    /* channel 19: cartoon */
+    .toon { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #f2c84b, #d17a22 70%, #6b2a0c); }
+    .toon svg { position: absolute; left: 50%; top: 44%; width: 46%; transform: translate(-50%, -50%); animation: bob .9s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: translate(-50%, -50%) rotate(-3deg); } 50% { transform: translate(-50%, -56%) rotate(3deg); } }
+    .sub { position: absolute; left: 4%; right: 4%; bottom: 6%; background: rgba(0,0,0,.75); color: #fff; padding: 6px 10px;
+      font-size: clamp(10px, 1.9vw, 15px); letter-spacing: .12em; line-height: 1.5; }
+
+    /* channel 0: off */
+    .off { position: absolute; inset: 0; background: #020202; }
+    .off p { position: absolute; left: 0; right: 0; bottom: 12%; color: #222; font-size: 12px; letter-spacing: .3em; }
+
+    /* ghosts on random channels */
+    .ghost { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.0);
+      font-size: clamp(18px, 4vw, 34px); letter-spacing: .3em; pointer-events: none; transition: color .05s; }
+    .ghost.show { color: rgba(255,255,255,.55); }
+
+    /* controls */
+    .panel { width: 120px; display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 8px; }
+    .grille { width: 100%; height: 110px; background: repeating-linear-gradient(to bottom, #1d140d 0 4px, #3a2a1d 4px 8px); border-radius: 8px; }
+    .knob { flex-shrink: 0; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #6b5a48, #241b13 70%);
+      box-shadow: 0 6px 14px rgba(0,0,0,.7), inset 0 0 0 4px #1a120c; position: relative; cursor: grab; touch-action: none; outline: none; }
+    .knob:focus-visible { box-shadow: 0 0 0 2px #7dff8a, 0 6px 14px rgba(0,0,0,.7); }
+    .knob::after { content: ""; position: absolute; left: 50%; top: 8px; width: 6px; height: 26px; margin-left: -3px; background: #d8cbb0; border-radius: 3px; }
+    .knob.grab { cursor: grabbing; }
+    .label { font-size: 10px; letter-spacing: .3em; color: #a3906f; }
+    .btns { display: flex; gap: 8px; }
+    .btns button { width: 40px; height: 30px; background: #1d150e; color: #cbb999; border: 1px solid #5b4632; border-radius: 6px; font: inherit; cursor: pointer; }
+    .btns button:hover { background: #2a1f15; }
+    .mute { background: none; border: none; color: #6f5f48; font: inherit; font-size: 10px; letter-spacing: .2em; cursor: pointer; }
+
+    .caption { margin-top: 26px; font-size: 12px; letter-spacing: .3em; color: #5c5243; text-align: center; }
+
+    @media (max-width: 640px) {
+      .tv { flex-direction: column; align-items: center; padding: 14px; }
+      .screen { width: 82vw; }
+      .panel { flex-direction: row; width: auto; padding: 0; }
+      .grille { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tv">
+    <div class="bezel">
+      <div class="screen" id="screen">
+        <canvas id="noise" width="160" height="120"></canvas>
+
+        <div class="chan" data-ch="0"><div class="off"><p>WHY ARE YOU STILL WATCHING</p></div></div>
+
+        <div class="chan" data-ch="2">
+          <div class="bars"><i style="background:#c0c0c0"></i><i style="background:#c0c000"></i><i style="background:#00c0c0"></i><i style="background:#00c000"></i><i style="background:#c000c0"></i><i style="background:#c00000"></i><i style="background:#0000c0"></i></div>
+          <p>NODE 19802 &middot; TEST SIGNAL &middot; DO NOT ADJUST</p>
+        </div>
+
+        <div class="chan" data-ch="8">
+          <div class="numbers">
+            <small>STATION 08 &middot; REPEATING</small>
+            39 &middot; 16 &middot; 5<br>
+            21 &middot; 34 &middot; 29 &middot; 18 &middot; 5 &middot; 24
+          </div>
+        </div>
+
+        <div class="chan" data-ch="19">
+          <div class="toon">
+            <svg viewBox="0 0 200 220" aria-label="A grinning cartoon television with antenna ears">
+              <path d="M70 40 L45 4 M130 40 L155 4" stroke="#2b1a0e" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="45" cy="4" r="6" fill="#2b1a0e"/><circle cx="155" cy="4" r="6" fill="#2b1a0e"/>
+              <rect x="20" y="38" width="160" height="130" rx="22" fill="#fff4d6" stroke="#2b1a0e" stroke-width="6"/>
+              <circle cx="72" cy="92" r="20" fill="#fff" stroke="#2b1a0e" stroke-width="5"/><circle cx="128" cy="92" r="20" fill="#fff" stroke="#2b1a0e" stroke-width="5"/>
+              <circle cx="76" cy="96" r="7" fill="#2b1a0e"/><circle cx="124" cy="96" r="7" fill="#2b1a0e"/>
+              <path d="M50 124 Q100 170 150 124 Q100 150 50 124 Z" fill="#7a1d12" stroke="#2b1a0e" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M62 128 L68 138 L74 131 L80 141 L86 133 L92 143 L98 134 L104 143 L110 133 L116 141 L122 131 L128 138 L134 128" fill="#fff" stroke="#2b1a0e" stroke-width="2"/>
+              <path d="M60 168 L50 205 M140 168 L150 205" stroke="#2b1a0e" stroke-width="6" stroke-linecap="round"/>
+              <path d="M40 206 h22 M138 206 h22" stroke="#2b1a0e" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+            <div class="sub" id="sub"></div>
+          </div>
+        </div>
+
+        <div class="ghost" id="ghost"></div>
+        <div class="osd" id="osd">CH 01</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="grille"></div>
+      <div class="label">CHANNEL</div>
+      <div class="knob" id="knob" tabindex="0" role="slider" aria-label="Channel dial" aria-valuemin="0" aria-valuemax="99" aria-valuenow="1"></div>
+      <div class="btns"><button id="down" aria-label="Channel down">&minus;</button><button id="up" aria-label="Channel up">+</button></div>
+      <button class="mute" id="mute">SOUND: OFF</button>
+    </div>
+  </div>
+  <p class="caption">SOME CHANNELS ARE STILL BROADCASTING.</p>
+
+  <script>
+  (function () {
+    "use strict";
+    var MAX = 99, ch = 1, angle = 0;
+    var osd = document.getElementById("osd"), knob = document.getElementById("knob"), ghost = document.getElementById("ghost");
+    var chans = {};
+    Array.prototype.forEach.call(document.querySelectorAll(".chan"), function (c) { chans[c.dataset.ch] = c; });
+
+    // ---- static ----
+    var cv = document.getElementById("noise"), cx = cv.getContext("2d"), img = cx.createImageData(cv.width, cv.height);
+    var noiseAlpha = 1;
+    function drawNoise() {
+      var d = img.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var v = Math.random() * 255 | 0;
+        d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255 * noiseAlpha;
+      }
+      // rolling band
+      var band = (Date.now() / 12) % cv.height | 0;
+      for (var x = 0; x < cv.width; x++) for (var y = band; y < band + 6 && y < cv.height; y++) {
+        var j = (y * cv.width + x) * 4; d[j] = d[j + 1] = d[j + 2] = Math.min(255, d[j] + 60);
+      }
+      cx.putImageData(img, 0, 0);
+      requestAnimationFrame(drawNoise);
+    }
+    drawNoise();
+
+    // ---- channel 19 subtitles (the cartoon talks in code) ----
+    var lines = ["HI KIDS! DLMWVI DSZG'H LM GSV LGSVI XSZMMVOH?",
+                 "HFYGIZXG GSV YORMPH LU GSV GLDVI ORTSG",
+                 "UILN VEVIB MFNYVI.",
+                 "HVV BLF ZG 3 ZN! SZ SZ SZ SZ"];
+    var li = 0, sub = document.getElementById("sub");
+    setInterval(function () { sub.textContent = lines[li++ % lines.length]; }, 3200);
+    sub.textContent = lines[0];
+
+    // ---- ghosts: brief flashes on ordinary channels ----
+    var ghosts = { 3: "TURN IT OFF", 13: "BEHIND YOU", 27: "IT'S 3 AM", 33: "NOT HERE", 41: "WRONG", 57: "KEEP TURNING",
+                   64: "THE TOWER HEARS", 77: "...", 90: "WHO IS WATCHING WHO", 98: "ALMOST" };
+
+    // ---- sound (optional hiss) ----
+    var ac = null, gain = null, soundOn = false;
+    function startSound() {
+      if (ac) return;
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      var buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), data = buf.getChannelData(0);
+      for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      var src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+      var f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 3000; f.Q.value = .4;
+      gain = ac.createGain(); gain.gain.value = 0;
+      src.connect(f); f.connect(gain); gain.connect(ac.destination); src.start();
+    }
+    function updateSound() { if (gain) gain.gain.value = soundOn ? (noiseAlpha > .5 ? .06 : .015) : 0; }
+    document.getElementById("mute").addEventListener("click", function () {
+      startSound(); soundOn = !soundOn; this.textContent = "SOUND: " + (soundOn ? "ON" : "OFF"); updateSound();
+    });
+
+    // ---- tuning ----
+    var ghostTimer = null;
+    function tune(n) {
+      ch = (n + MAX + 1) % (MAX + 1);
+      osd.textContent = "CH " + String(ch).padStart(2, "0");
+      knob.setAttribute("aria-valuenow", ch);
+      Object.keys(chans).forEach(function (k) { chans[k].classList.toggle("on", +k === ch); });
+      var special = !!chans[ch];
+      noiseAlpha = ch === 0 ? 0 : special ? .14 : 1;
+      cv.style.opacity = ch === 0 ? 0 : 1;
+      clearTimeout(ghostTimer); ghost.classList.remove("show"); ghost.textContent = "";
+      if (ghosts[ch]) {
+        ghost.textContent = ghosts[ch];
+        ghostTimer = setTimeout(function () { ghost.classList.add("show"); setTimeout(function () { ghost.classList.remove("show"); }, 120); }, 600 + Math.random() * 1200);
+      }
+      updateSound();
+    }
+    tune(1);
+
+    document.getElementById("up").addEventListener("click", function () { spin(1); });
+    document.getElementById("down").addEventListener("click", function () { spin(-1); });
+    knob.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowUp" || e.key === "ArrowRight") { spin(1); e.preventDefault(); }
+      if (e.key === "ArrowDown" || e.key === "ArrowLeft") { spin(-1); e.preventDefault(); }
+    });
+    knob.addEventListener("wheel", function (e) { spin(e.deltaY > 0 ? -1 : 1); e.preventDefault(); }, { passive: false });
+    function spin(step) { angle += step * 12; knob.style.transform = "rotate(" + angle + "deg)"; tune(ch + step); }
+
+    // drag the dial round
+    var dragging = false, lastA = 0, acc = 0;
+    function ang(e) { var r = knob.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; }
+    knob.addEventListener("pointerdown", function (e) { dragging = true; lastA = ang(e); acc = 0; knob.setPointerCapture(e.pointerId); knob.classList.add("grab"); });
+    knob.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var a = ang(e), d = a - lastA; if (d > 180) d -= 360; if (d < -180) d += 360; lastA = a;
+      angle += d; knob.style.transform = "rotate(" + angle + "deg)";
+      acc += d; while (acc >= 12) { acc -= 12; tune(ch + 1); } while (acc <= -12) { acc += 12; tune(ch - 1); }
+    });
+    knob.addEventListener("pointerup", function () { dragging = false; knob.classList.remove("grab"); });
+  })();
+  </script>
+</body>
+</html>
