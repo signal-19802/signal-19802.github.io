@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>the signal</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    body { color: #e8e2d0; font-family: Georgia, "Times New Roman", serif; }
+    .scan { position: fixed; inset: 0; pointer-events: none; z-index: 5;
+      background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.35) 3px),
+                  radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.85) 100%); }
+    .roll { position: absolute; left: 0; right: 0; top: 100%; text-align: center; animation: roll 38s linear forwards; }
+    @keyframes roll { to { transform: translateY(calc(-100% - 100vh)); } }
+    .roll h2 { font-weight: 400; font-size: 13px; letter-spacing: .5em; color: #a99f86; margin: 46px 0 8px; }
+    .roll p .b { color: #efcfc2; }
+    .roll h2 .b { color: #b89a8c; }
+    .roll p { margin: 0 0 4px; font-size: 18px; letter-spacing: .08em; }
+    .end { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
+      opacity: 0; animation: show 2.5s ease-in 38s forwards; padding: 20px; text-align: center; }
+    @keyframes show { to { opacity: 1; } }
+    .crypt { font-family: "Courier New", Courier, monospace; font-size: clamp(14px, 2.6vw, 22px); letter-spacing: .3em; line-height: 1.8; color: #f0ead6; }
+    .hint { font-family: "Courier New", monospace; font-size: 11px; letter-spacing: .5em; color: #3a3630; }
+    a.play { color: #000; background: #e8e2d0; text-decoration: none; font-family: "Courier New", monospace; letter-spacing: .3em;
+      font-size: 13px; padding: 12px 22px; border: 0; }
+    a.play:hover { background: #fff; }
+    .skip { position: fixed; right: 16px; bottom: 14px; z-index: 6; background: none; border: none; color: #444; font: 11px "Courier New", monospace;
+      letter-spacing: .3em; cursor: pointer; }
+    body.done .roll { display: none; }
+    body.done .end { animation: none; opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="roll" aria-hidden="true">
+    <h2>A SIGNAL 19802 TRANSMISSION</h2>
+    <h2><span class="b">W</span>RITTEN BY</h2><p>T<span class="b">H</span>E WATCHER</p>
+    <h2>REC<span class="b">O</span>RDED AT</h2><p>THE TOWER, 3:00 AM</p>
+    <h2>THE OWL</h2><p>AS H<span class="b">I</span>M<span class="b">S</span>ELF</p>
+    <h2>THE KNOCKING</h2><p>SOMEONE IN THE HOLLO<span class="b">W</span></p>
+    <h2>THE C<span class="b">A</span>R<span class="b">T</span>OON ON <span class="b">C</span><span class="b">H</span>ANNEL 19</h2><p>UNCRED<span class="b">I</span>TED</p>
+    <h2>DREAMS PROVIDED BY</h2><p>A CHILD WHO WROTE THEM DOW<span class="b">N</span></p>
+    <h2>SPECIAL THANKS</h2><p>BI<span class="b">G</span> HENRY</p><p>EVERYONE WHO DIDN'T WAKE UP</p>
+    <h2>NO TOWNS WERE HARMED</h2><p>THAT WE KNOW OF</p>
+  </div>
+
+  <div class="end">
+    <a class="play" href="https://youtu.be/KHBDyZfudEs" target="_blank" rel="noopener">&#9654; PLAY TRANSMISSION</a>
+    <div class="crypt">WKH VLJQDO ZDV QHYHU ORVW.<br>LW ZDV ZDLWLQJ IRU BRX.</div>
+    <div class="hint">VRPH OHWWHUV EOXVK</div>
+  </div>
+
+  <div class="scan"></div>
+  <button class="skip" onclick="document.body.classList.add('done')">SKIP</button>
+</body>
+</html>
