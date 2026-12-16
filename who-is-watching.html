@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>who is watching</title>
+<style>
+  html, body { margin: 0; background: #050505; color: #cfcfcf; font-family: "Courier New", Courier, monospace; }
+  body { min-height: 100vh; overflow-x: hidden; }
+  header { display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto; padding: 18px 16px 10px;
+    font-size: 12px; letter-spacing: .3em; color: #8a8a8a; }
+  header .rec { color: #c22; }
+  header .rec::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #d11; margin-right: 8px;
+    animation: blink 1s steps(1) infinite; vertical-align: 0; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  .feed { position: relative; aspect-ratio: 4 / 3; background: #000; border: 1px solid #1d1d1d; overflow: hidden; }
+  .feed canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; filter: contrast(1.15) brightness(.95); }
+  .osd { position: absolute; left: 8px; right: 8px; font-size: clamp(8px, 1.15vw, 12px); letter-spacing: .12em; color: #e9e9e9;
+    text-shadow: 1px 1px 0 #000, 0 0 3px #000; pointer-events: none; display: flex; justify-content: space-between; white-space: nowrap; gap: 4px; }
+  .osd.top { top: 6px; } .osd.bot { bottom: 6px; }
+  .feed.you .osd .live { color: #e33; }
+  .scan { position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.28) 3px),
+                radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.8) 100%); }
+  footer { max-width: 1100px; margin: 0 auto; padding: 22px 16px 40px; text-align: center; font-size: 11px; letter-spacing: .45em; color: #3b3b3b; }
+  .scrawl { position: fixed; right: -54px; top: 50%; transform: translateY(-50%) rotate(90deg); z-index: 4; pointer-events: none;
+    font-family: "Comic Sans MS", "Marker Felt", "Bradley Hand", cursive; font-size: 17px; letter-spacing: .12em; color: #4a4234; opacity: .9;
+    white-space: nowrap; }
+  @media (max-width: 700px) { .scrawl { right: -44px; font-size: 12px; z-index: 6; }
+    .grid { gap: 3px; padding: 0 8px; } .osd { left: 3px; right: 3px; font-size: 6px; letter-spacing: 0; } .osd.top { top: 3px; } .osd.bot { bottom: 3px; }
+    header { font-size: 9px; letter-spacing: .15em; padding: 14px 8px 8px; } footer { letter-spacing: .2em; font-size: 9px; } }
+</style>
+</head>
+<body>
+<header><span class="rec">REC</span><span>SIGNAL 19802 // SECURITY</span><span id="clock">--:--:--</span></header>
+<div class="grid" id="grid"></div>
+<footer>KOZBYZXP RM LIWVI LU IVXLIWRMT</footer>
+<div class="scrawl">ereh saw nats</div>
+<div class="scan"></div>
+<script>
+(function () {
+  // camera list in grid order (top-left to bottom-right)
+  var cams = [
+    { n: "11", name: "CHANNEL 19", t: "03:11:26", s: tv },
+    { n: "02", name: "THE TOWER",  t: "03:00:19", s: tower },
+    { n: "21", name: "THE SOURCE", t: "03:16:37", s: source },
+    { n: "20", name: "NURSERY",    t: "03:19:00", s: nursery },
+    { you: true },
+    { n: "01", name: "THE HOLLOW", t: "03:05:08", s: hollow },
+    { n: "15", name: "THE OWL",    t: "03:13:02", s: owl },
+    { n: "03", name: "THE ARCHIVE",t: "03:07:51", s: archive },
+    { n: "12", name: "THE ATTIC",  t: "03:02:44", s: attic }
+  ];
+  var W = 200, H = 150;
+  var grid = document.getElementById("grid");
+  var feeds = [];
+
+  function pad(x) { return (x < 10 ? "0" : "") + x; }
+  function now() { var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); }
+
+  cams.forEach(function (c, i) {
+    var f = document.createElement("div");
+    f.className = "feed" + (c.you ? " you" : "");
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    f.appendChild(cv);
+    var top = document.createElement("div"); top.className = "osd top";
+    var bot = document.createElement("div"); bot.className = "osd bot";
+    if (c.you) {
+      top.innerHTML = "<span>CAM ??</span><span class='live'>&#9679; LIVE</span>";
+      bot.innerHTML = "<span>YOU</span><span class='yt'>--:--:--</span>";
+    } else {
+      top.innerHTML = "<span>CAM " + c.n + "</span><span>" + c.name + "</span>";
+      bot.innerHTML = "<span>06-18-2007</span><span>" + c.t + "</span>";
+    }
+    f.appendChild(top); f.appendChild(bot);
+    grid.appendChild(f);
+    feeds.push({ c: c, ctx: cv.getContext("2d"), el: f, glitch: 0 });
+  });
+
+  // pre-made noise frames
+  var noise = [];
+  for (var k = 0; k < 6; k++) {
+    var nc = document.createElement("canvas"); nc.width = W; nc.height = H;
+    var nx = nc.getContext("2d"), im = nx.createImageData(W, H);
+    for (var p = 0; p < im.data.length; p += 4) {
+      var v = Math.random() * 255; im.data[p] = im.data[p + 1] = im.data[p + 2] = v; im.data[p + 3] = 38;
+    }
+    nx.putImageData(im, 0, 0); noise.push(nc);
+  }
+
+  // ---------- scenes (simple grayscale drawings) ----------
+  function g(x, a) { return "rgba(" + x + "," + x + "," + x + "," + (a == null ? 1 : a) + ")"; }
+
+  function tower(x, t) {
+    x.fillStyle = g(18); x.fillRect(0, 0, W, H);
+    x.fillStyle = g(40); x.fillRect(0, 112, W, 38);
+    for (var i = 0; i < 7; i++) { x.fillStyle = g(26); x.beginPath(); x.moveTo(i * 34 - 10, 115); x.lineTo(i * 34 + 6, 70 + (i % 3) * 8); x.lineTo(i * 34 + 22, 115); x.fill(); }
+    x.strokeStyle = g(120); x.lineWidth = 2; x.beginPath();
+    x.moveTo(88, 120); x.lineTo(100, 22); x.lineTo(112, 120);
+    for (var y = 30; y < 120; y += 14) { var w = (y - 22) * 0.12; x.moveTo(100 - w, y); x.lineTo(100 + w, y + 14); x.moveTo(100 + w, y); x.lineTo(100 - w, y + 14); }
+    x.stroke();
+    if (Math.floor(t / 900) % 2) { x.fillStyle = g(255); x.beginPath(); x.arc(100, 20, 3, 0, 7); x.fill(); x.fillStyle = g(255, .15); x.beginPath(); x.arc(100, 20, 10, 0, 7); x.fill(); }
+  }
+  function attic(x, t) {
+    x.fillStyle = g(14); x.fillRect(0, 0, W, H);
+    x.fillStyle = g(34); x.beginPath(); x.moveTo(0, 150); x.lineTo(100, 18); x.lineTo(200, 150); x.fill();
+    x.strokeStyle = g(60); x.lineWidth = 3;
+    for (var i = 1; i < 5; i++) { x.beginPath(); x.moveTo(100 - i * 24, 18 + i * 31); x.lineTo(100 + i * 24, 18 + i * 31); x.stroke(); }
+    x.fillStyle = g(90); x.fillRect(76, 64, 48, 30); x.fillStyle = g(150, .5 + .2 * Math.sin(t / 700)); x.fillRect(80, 68, 40, 22);
+    x.strokeStyle = g(14); x.lineWidth = 2; x.beginPath(); x.moveTo(100, 68); x.lineTo(100, 90); x.moveTo(80, 79); x.lineTo(120, 79); x.stroke();
+    x.fillStyle = g(70); x.fillRect(120, 116, 46, 26); x.fillStyle = g(95); x.fillRect(118, 110, 50, 8);
+    for (var m = 0; m < 3; m++) { var a = t / 400 + m * 2; x.fillStyle = g(200, .7); x.fillRect(100 + Math.cos(a) * 18 + m * 4, 78 + Math.sin(a * 1.3) * 14, 2, 2); }
+  }
+  function hollow(x, t) {
+    x.fillStyle = g(8); x.fillRect(0, 0, W, H);
+    x.fillStyle = g(30); x.beginPath(); x.moveTo(0, 0); x.lineTo(80, 50); x.lineTo(80, 100); x.lineTo(0, 150); x.fill();
+    x.fillStyle = g(24); x.beginPath(); x.moveTo(200, 0); x.lineTo(120, 50); x.lineTo(120, 100); x.lineTo(200, 150); x.fill();
+    x.fillStyle = g(38); x.beginPath(); x.moveTo(0, 150); x.lineTo(80, 100); x.lineTo(120, 100); x.lineTo(200, 150); x.fill();
+    x.fillStyle = g(3); x.fillRect(80, 50, 40, 50);
+    var s = (Math.sin(t / 3000) + 1) / 2;
+    if (s > .7) { x.fillStyle = g(0); x.fillRect(96, 62, 8, 38); x.beginPath(); x.arc(100, 60, 5, 0, 7); x.fill(); }
+  }
+  function archive(x, t) {
+    x.fillStyle = g(16); x.fillRect(0, 0, W, H);
+    for (var c = 0; c < 3; c++) {
+      var ox = 14 + c * 62; x.fillStyle = g(44); x.fillRect(ox, 18, 50, 120);
+      for (var r = 0; r < 5; r++) {
+        x.fillStyle = g(22); x.fillRect(ox + 3, 22 + r * 23, 44, 19);
+        for (var b = 0; b < 7; b++) { x.fillStyle = g(70 + ((b * 37 + r * 11 + c * 5) % 60)); x.fillRect(ox + 5 + b * 6, 25 + r * 23 + (b % 2), 4, 16 - (b % 3)); }
+      }
+    }
+    x.fillStyle = g(255, .06 + .04 * Math.sin(t / 200)); x.fillRect(0, 0, W, H);
+  }
+  function tv(x, t) {
+    x.fillStyle = g(12); x.fillRect(0, 0, W, H);
+    x.fillStyle = g(30); x.fillRect(0, 108, W, 42);
+    x.fillStyle = g(50); x.fillRect(58, 48, 84, 64); x.fillStyle = g(30); x.fillRect(80, 112, 6, 14); x.fillRect(114, 112, 6, 14);
+    for (var i = 0; i < 160; i++) { x.fillStyle = g(Math.random() * 255); x.fillRect(64 + Math.random() * 64, 54 + Math.random() * 46, 2, 2); }
+    x.fillStyle = g(255, .08); x.beginPath(); x.moveTo(64, 54); x.lineTo(10, 150); x.lineTo(190, 150); x.lineTo(136, 54); x.fill();
+    x.fillStyle = g(4); x.fillRect(20, 120, 30, 30); x.beginPath(); x.arc(35, 112, 10, 0, 7); x.fill();
+  }
+  function source(x, t) {
+    x.fillStyle = g(60); x.fillRect(0, 0, W, H);
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 12; c++) { x.fillStyle = g((r + c) % 2 ? 78 : 66); x.fillRect(c * 17, 70 + r * 10, 16, 9); }
+    x.fillStyle = g(110, .5); x.fillRect(30, 96, 140, 40);
+    for (var k = 0; k < 4; k++) {
+      var sx = 40 + k * 38 + Math.sin(t / 900 + k) * 2; x.strokeStyle = g(30); x.lineWidth = 1;
+      x.beginPath(); x.moveTo(sx + 8, 0); x.lineTo(sx + 8, 26); x.stroke(); x.fillStyle = g(150 + k * 15); x.fillRect(sx, 26, 16, 20);
+    }
+  }
+  function nursery(x, t) {
+    x.fillStyle = g(22); x.fillRect(0, 0, W, H);
+    x.fillStyle = g(34); x.fillRect(0, 104, W, 46);
+    x.fillStyle = g(95); x.fillRect(20, 84, 96, 30); x.fillStyle = g(130); x.fillRect(24, 76, 30, 12);
+    x.fillStyle = g(70); x.fillRect(16, 60, 6, 56); x.fillRect(114, 72, 6, 44);
+    x.strokeStyle = g(120); x.lineWidth = 1;
+    for (var p = 0; p < 4; p++) { x.strokeRect(130 + (p % 2) * 30, 20 + Math.floor(p / 2) * 30, 24, 22); x.beginPath(); x.arc(142 + (p % 2) * 30, 31 + Math.floor(p / 2) * 30, 5, 0, 7); x.stroke(); }
+    x.fillStyle = g(180, .25 + .15 * Math.sin(t / 1500)); x.beginPath(); x.arc(176, 118, 4, 0, 7); x.fill();
+    x.fillStyle = g(4); x.fillRect(122, 74, 22, 40);
+    // a blue cap left on the floor (the only colour on any camera)
+    x.fillStyle = "#3b5e9c"; x.beginPath(); x.ellipse(70, 132, 15, 11, 0, Math.PI, 0); x.fill();
+    x.fillRect(55, 131, 30, 3); x.beginPath(); x.ellipse(89, 133, 11, 3, 0, 0, 7); x.fill();
+    x.fillStyle = "#e6e6e0"; x.beginPath(); x.ellipse(70, 128, 8, 6, 0, Math.PI, 0); x.lineTo(78, 132); x.lineTo(62, 132); x.fill();
+    x.fillStyle = "#3b5e9c"; x.beginPath(); x.moveTo(70, 122.5); x.lineTo(74.5, 131); x.lineTo(65.5, 131); x.fill();
+    x.fillRect(69, 131, 2, 1.5);
+  }
+  function owl(x, t) {
+    x.fillStyle = g(6); x.fillRect(0, 0, W, H);
+    x.strokeStyle = g(40); x.lineWidth = 8; x.beginPath(); x.moveTo(0, 112); x.quadraticCurveTo(100, 96, 200, 120); x.stroke();
+    x.lineWidth = 4; x.beginPath(); x.moveTo(150, 112); x.lineTo(190, 70); x.stroke();
+    x.fillStyle = g(26); x.beginPath(); x.ellipse(96, 80, 22, 28, 0, 0, 7); x.fill();
+    var blink = (t % 6000) < 160;
+    x.fillStyle = g(235);
+    if (!blink) { x.beginPath(); x.arc(87, 72, 6, 0, 7); x.arc(105, 72, 6, 0, 7); x.fill(); x.fillStyle = g(0); x.beginPath(); x.arc(87, 72, 2.5, 0, 7); x.arc(105, 72, 2.5, 0, 7); x.fill(); }
+  }
+  function you(x, t) {
+    x.fillStyle = g(20); x.fillRect(0, 0, W, H);
+    x.fillStyle = g(30); x.fillRect(0, 110, W, 40);
+    x.fillStyle = g(45); x.fillRect(20, 92, 160, 10);
+    var gl = 150 + 40 * Math.sin(t / 300);
+    x.fillStyle = g(gl); x.fillRect(66, 40, 68, 46); x.fillStyle = g(50); x.fillRect(96, 86, 8, 8);
+    x.fillStyle = g(255, .07); x.beginPath(); x.moveTo(66, 40); x.lineTo(0, 0); x.lineTo(200, 0); x.lineTo(134, 40); x.fill();
+    // the viewer, seen from behind
+    x.fillStyle = g(3); x.beginPath(); x.arc(100, 88, 15, 0, 7); x.fill();
+    x.beginPath(); x.moveTo(66, 150); x.quadraticCurveTo(70, 104, 100, 102); x.quadraticCurveTo(130, 104, 134, 150); x.fill();
+  }
+
+  // ---------- loop ----------
+  var yt = document.querySelector(".yt"), clock = document.getElementById("clock");
+  function frame(t) {
+    feeds.forEach(function (fd, i) {
+      var x = fd.ctx;
+      (fd.c.you ? you : fd.c.s)(x, t + i * 777);
+      x.drawImage(noise[Math.floor(Math.random() * noise.length)], 0, 0);
+      if (fd.glitch > 0) {
+        fd.glitch--;
+        var y = Math.random() * H, h = 4 + Math.random() * 20;
+        x.drawImage(x.canvas, 0, y, W, h, (Math.random() - .5) * 30, y, W, h);
+        if (Math.random() < .3) { x.fillStyle = g(0, .7); x.fillRect(0, 0, W, H); }
+      } else if (Math.random() < .002) fd.glitch = 6 + Math.floor(Math.random() * 10);
+      x.fillStyle = g(255, .03); x.fillRect(0, (t / 12) % H, W, 6);
+    });
+    var n = now(); yt.textContent = n; clock.textContent = n;
+    setTimeout(function () { requestAnimationFrame(frame); }, 80);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
