@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>my dream book</title>
+  <style>
+    html, body { margin: 0; min-height: 100%; }
+    body { background: #2b2540; padding: 5vh 14px 10vh; box-sizing: border-box;
+      font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", "Segoe Print", cursive; color: #2d2a3a; }
+    .book { max-width: 760px; margin: 0 auto; background:
+        repeating-linear-gradient(to bottom, transparent 0 31px, #a9c4ef 31px 32px),
+        linear-gradient(to right, transparent 54px, #ef9a9a 54px 56px, transparent 56px), #fffdf6;
+      border-radius: 6px; padding: 28px 26px 40px 74px; box-shadow: 0 20px 60px rgba(0,0,0,.6); position: relative; }
+    h1 { margin: 0 0 6px; font-size: clamp(26px, 6vw, 42px); color: #6a4fc8; transform: rotate(-2deg); }
+    h1 .star { color: #f2b51c; }
+    .note { margin: 0 0 26px; font-size: 15px; color: #6b6680; line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px; }
+    .entry { background: rgba(255,255,255,.65); border: 2px dashed #c8bfe6; border-radius: 10px; padding: 12px 14px 14px; position: relative; }
+    .night { display: inline-block; background: #ffe98a; padding: 2px 10px; border-radius: 12px; font-size: 14px; color: #7a5a00; margin-bottom: 6px; }
+    .entry p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
+    .pic { width: 100%; max-width: 150px; display: block; margin: 0 auto; filter: url(#crayon); }
+    .cr { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .cr.thin { stroke-width: 2.5; }
+    .crossed p { color: #8a8494; }
+    .crossed::after { content: ""; position: absolute; inset: 8px; pointer-events: none;
+      background:
+        linear-gradient(170deg, transparent 46%, #333a 47%, #333a 50%, transparent 51%),
+        linear-gradient(10deg, transparent 46%, #333a 47%, #333a 50%, transparent 51%),
+        linear-gradient(176deg, transparent 30%, #333a 31%, #333a 33%, transparent 34%),
+        linear-gradient(4deg, transparent 64%, #333a 65%, #333a 67%, transparent 68%); }
+    .scrawl { margin-top: 34px; text-align: right; color: #c0392b; font-size: 16px; transform: rotate(-3deg); }
+    .moon { position: fixed; right: 4vw; top: 4vh; width: 70px; opacity: .8; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <filter id="crayon"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+  </svg>
+  <svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><path d="M60 10 A40 40 0 1 0 90 75 A32 32 0 1 1 60 10 Z" fill="#f6e27a"/></svg>
+
+  <div class="book">
+    <h1>my dream book <span class="star">&#9733;</span></h1>
+    <p class="note">Mom says if I write the dreams down they cant get out.<br>
+      I put them in wrong. Put them to bed in the right order and listen to how they start.<br>
+      Dont count the ones I scribbled.</p>
+    <div class="grid">
+    <article class="entry" style="transform:rotate(-1.2deg)">
+      <span class="night">nite 3</span><svg class="pic" viewBox="0 0 120 108" aria-hidden="true"><circle cx="60" cy="55" r="40" class="cr" stroke="#3b6fd1"/><ellipse cx="45" cy="48" rx="9" ry="6" class="cr" stroke="#222"/><circle cx="45" cy="48" r="2.5" fill="#222"/><ellipse cx="75" cy="48" rx="9" ry="6" class="cr" stroke="#222"/><circle cx="75" cy="48" r="2.5" fill="#222"/><path d="M60 62 L60 80 M60 62 L74 70" class="cr" stroke="#d13b3b"/></svg><p>Clocks everywhere and none of them had numbers, just eyes. At 3 they all blinked at the same time.</p>
+    </article>
+    <article class="entry crossed" style="transform:rotate(2.1deg)">
+      <p>Wake up wake up wake up wake up</p>
+    </article>
+    <article class="entry" style="transform:rotate(-0.6deg)">
+      <span class="night">nite FIVE</span><svg class="pic" viewBox="0 0 120 108" aria-hidden="true"><rect x="18" y="20" width="84" height="64" rx="8" class="cr" stroke="#7a4a1d"/><path d="M28 32 l8 6 l-6 8 l10 4 l-4 9 l12 3 l-8 7 l14 4 M60 30 l10 8 l-8 6 l12 6 l-6 8 l10 6" class="cr thin" stroke="#888"/><path d="M45 20 L35 4 M75 20 L85 4" class="cr" stroke="#7a4a1d"/><path d="M40 84 L34 100 M80 84 L86 100" class="cr" stroke="#7a4a1d"/></svg><p>Dad was sitting in his chair but his face was all static like the TV. He said turn the dial. I didnt want to.</p>
+    </article>
+    <article class="entry" style="transform:rotate(1.4deg)">
+      <span class="night">nite 1</span><svg class="pic" viewBox="0 0 120 108" aria-hidden="true"><path d="M70 15 A40 40 0 1 0 98 80 A32 32 0 1 1 70 15 Z" class="cr" stroke="#e0b21c" fill="#f6e27a"/><circle cx="58" cy="50" r="3" fill="#222"/><path d="M50 66 q8 6 16 0" class="cr thin" stroke="#222"/><rect x="88" y="78" width="16" height="22" class="cr thin" stroke="#3b6fd1"/></svg><p>Last night the moon came all the way down to the kitchen and asked for a glass of milk. I gave it one.</p>
+    </article>
+    <article class="entry crossed" style="transform:rotate(-2.2deg)">
+      <p>My sister says I make these up</p>
+    </article>
+    <article class="entry" style="transform:rotate(0.8deg)">
+      <span class="night">nite four</span><svg class="pic" viewBox="0 0 120 108" aria-hidden="true"><rect x="40" y="12" width="40" height="80" class="cr" stroke="#e86aa6" fill="#ffc2dc"/><circle cx="72" cy="54" r="3" fill="#d9a21c"/><path d="M10 96 h100 M20 104 h80" class="cr thin" stroke="#8a6fd1"/><path d="M14 100 l10 -4 l10 4 l10 -4 l10 4 l10 -4 l10 4 l10 -4 l10 4 l10 -4" class="cr thin" stroke="#8a6fd1"/></svg><p>I was in a pink room with no doors and a checker floor and a pool that wasnt wet. I have been there before.</p>
+    </article>
+    <article class="entry" style="transform:rotate(-1.6deg)">
+      <span class="night">nite 2</span><svg class="pic" viewBox="0 0 120 108" aria-hidden="true"><path d="M10 20 h100 M10 20 v10 h100" class="cr" stroke="#7a4a1d"/><path d="M40 30 v12 h12 v12 h12 v12 h12 v12 h12" class="cr" stroke="#555"/><circle cx="98" cy="100" r="4" fill="#d13b3b"/><circle cx="106" cy="100" r="4" fill="#d13b3b"/></svg><p>Under my bed there is a staircase now. It goes down and down and someone at the bottom knows my name.</p>
+    </article>
+    </div>
+    <p class="scrawl">if you read this then you are dreaming too</p>
+  </div>
+</body>
+</html>
