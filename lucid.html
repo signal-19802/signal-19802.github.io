@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>lucid</title>
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #0a0618; color: #d9d2f2; }
+    body { font-family: Georgia, "Times New Roman", serif; overflow-x: hidden; }
+
+    /* ---- the wrong-feeling background ---- */
+    .bg { position: fixed; inset: -10%; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse at 30% 30%, #3b1f6b 0%, transparent 45%),
+                  radial-gradient(ellipse at 75% 70%, #0f4a5a 0%, transparent 50%),
+                  radial-gradient(ellipse at 60% 20%, #5a1d3a 0%, transparent 40%), #0a0618;
+      filter: url(#melt); animation: sway 23s ease-in-out infinite alternate, hue 41s linear infinite; }
+    @keyframes sway { from { transform: rotate(-2deg) scale(1.02); } to { transform: rotate(2.5deg) scale(1.08); } }
+    @keyframes hue { to { filter: url(#melt) hue-rotate(360deg); } }
+    .stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; animation: slip 90s linear infinite; }
+    @keyframes slip { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+    .echo { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: .05;
+      font-family: "Courier New", monospace; font-size: 22px; letter-spacing: .6em; line-height: 3.2; color: #fff;
+      transform: scaleX(-1) rotate(7deg); white-space: nowrap; animation: crawl 60s linear infinite; }
+    @keyframes crawl { from { margin-top: 0; } to { margin-top: -400px; } }
+    body.wrong main { filter: invert(1) hue-rotate(180deg); }
+    body.wrong .bg { transform: scaleY(-1); }
+
+    main { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 9vh 22px 12vh; }
+    h1 { font-weight: 400; font-style: italic; font-size: clamp(40px, 9vw, 72px); margin: 0; letter-spacing: .05em;
+      text-shadow: 3px 0 rgba(255,60,140,.35), -3px 0 rgba(60,220,255,.35); }
+    .lede { font-style: italic; color: #a89ccf; line-height: 1.9; margin: 14px 0 46px; }
+    .frag { margin: 0 0 30px; padding: 16px 20px; border-left: 2px solid rgba(217,210,242,.25); background: rgba(10,6,24,.45); }
+    .frag b { display: block; font-weight: 400; font-size: 12px; letter-spacing: .5em; color: #8c7fbf; margin-bottom: 8px; }
+    .frag span { font-family: "Courier New", Courier, monospace; font-size: clamp(15px, 2.6vw, 20px); letter-spacing: .14em; word-break: break-word; }
+    .rules { margin-top: 50px; font-style: italic; color: #a89ccf; line-height: 2; }
+    .crypt { margin-top: 70px; text-align: center; font-family: "Courier New", Courier, monospace; font-size: 12px; letter-spacing: .45em; color: #5d5285; }
+    @media (prefers-reduced-motion: reduce) { .bg, .stars, .echo { animation: none; } }
+  </style>
+</head>
+<body>
+  <!-- BRX DUH QRW WKH ILUVW RQH WR ZDNH XS KHUH -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="melt">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="19802" result="t">
+        <animate attributeName="baseFrequency" dur="37s" values="0.006 0.012;0.011 0.004;0.006 0.012" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="140"/>
+    </filter>
+  </svg>
+  <div class="bg"></div>
+  <svg class="stars" viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true" id="stars"></svg>
+  <div class="echo" id="echo"></div>
+
+  <main>
+    <h1>lucid</h1>
+    <p class="lede">You know you are dreaming now.<br>
+      That means you can finally read what the dream has been hiding from you.<br>
+      It left five pieces of the way out. Each one is written in a different old tongue.</p>
+
+    <section class="frag"><b>I</b><span>ZIXSREV OLT GDL DLIW HVEVM</span></section>
+    <section class="frag"><b>II</b><span>WRZHU QRWH IRXU ZRUG RQH</span></section>
+    <section class="frag"><b>III</b><span><i style="font-style:normal;white-space:nowrap">4-18-5-1-13</i> / <i style="font-style:normal;white-space:nowrap">14-9-7-8-20</i> / <i style="font-style:normal;white-space:nowrap">15-14-5</i> / <i style="font-style:normal;white-space:nowrap">23-15-18-4</i> / <i style="font-style:normal;white-space:nowrap">19-9-24</i></span></section>
+    <section class="frag"><b>IV</b><span>NEETENIN DROW OWT THGIN MAERD</span></section>
+    <section class="frag"><b>V</b><span>LLEPLGY NWJ EQQ ERCX HWXC</span></section>
+
+    <p class="rules">You have learned every one of these tongues on the way here.<br>
+      Each piece sends you back to a place you have already been.<br>
+      Find the word it names, and keep only the letter it begins with.<br>
+      The fifth piece is locked with the name of where you are standing.<br>
+      Put the five letters together, and you will know what to do.</p>
+
+    <p class="crypt">ZOO WIVZNH VMW. MLG ZOO WIVZNVIH DZPV.</p>
+  </main>
+
+  <script>
+  (function () {
+    "use strict";
+    // drifting stars (two copies stacked so the loop is seamless)
+    var s = document.getElementById("stars"), out = "";
+    for (var i = 0; i < 140; i++) {
+      var x = Math.random() * 100, y = Math.random() * 100, r = Math.random() * .25 + .05, o = (Math.random() * .7 + .2).toFixed(2);
+      out += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" opacity="' + o + '"/>' +
+             '<circle cx="' + x + '" cy="' + (y + 100) + '" r="' + r + '" fill="#fff" opacity="' + o + '"/>';
+    }
+    s.innerHTML = out;
+
+    // mirrored text crawling behind everything
+    var e = document.getElementById("echo"), line = "";
+    for (var k = 0; k < 14; k++) line += "this is not your room&nbsp;&nbsp;&nbsp;";
+    var html = ""; for (var j = 0; j < 40; j++) html += "<div>" + line + "</div>";
+    e.innerHTML = html;
+
+    // every so often, for a moment, everything is the wrong way round
+    (function glitch() {
+      setTimeout(function () {
+        document.body.classList.add("wrong");
+        setTimeout(function () { document.body.classList.remove("wrong"); glitch(); }, 90);
+      }, 9000 + Math.random() * 14000);
+    })();
+  })();
+  </script>
+</body>
+</html>
